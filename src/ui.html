@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pingvin Share</title>
+<link rel="icon" href="/favicon.ico" />
+<style>
+  :root {
+    --bg: #0b0e14;
+    --bg-elev: #131822;
+    --bg-elev2: #1a2130;
+    --border: #252f42;
+    --text: #e8ecf4;
+    --muted: #8b97ad;
+    --accent: #4f7cff;
+    --accent-hover: #3b66eb;
+    --accent-soft: rgba(79,124,255,0.14);
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --radius: 12px;
+    --shadow: 0 12px 32px rgba(0,0,0,0.35);
+  }
+  [data-theme="light"] {
+    --bg: #f4f6fb;
+    --bg-elev: #ffffff;
+    --bg-elev2: #eef2f8;
+    --border: #dce3ef;
+    --text: #151b26;
+    --muted: #64748b;
+    --accent: #3b66eb;
+    --accent-hover: #2952d1;
+    --accent-soft: rgba(59,102,235,0.1);
+    --shadow: 0 10px 28px rgba(15,23,42,0.08);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  header {
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+  }
+  .nav {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--text);
+    cursor: pointer;
+  }
+  .brand img { width: 30px; height: 30px; border-radius: 7px; object-fit: contain; }
+  .nav-links { display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+    padding: 0.5rem 0.9rem; border-radius: 9px; border: 1px solid var(--border);
+    background: var(--bg-elev2); color: var(--text); font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: 0.15s ease; text-decoration: none;
+  }
+  .btn:hover { border-color: var(--accent); text-decoration: none; }
+  .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+  .btn-danger { background: rgba(239,68,68,0.12); border-color: rgba(239,68,68,0.4); color: var(--red); }
+  .btn-ghost { background: transparent; border-color: transparent; }
+  .btn-ghost:hover { background: var(--bg-elev2); border-color: transparent; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  main {
+    flex: 1;
+    width: 100%;
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 1.75rem 1.25rem 3rem;
+  }
+  .card {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.35rem;
+    box-shadow: var(--shadow);
+  }
+  .grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; align-items: start; }
+  @media (max-width: 820px) { .grid-2 { grid-template-columns: 1fr; } }
+  .dropzone {
+    border: 2px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem 1.25rem;
+    text-align: center;
+    cursor: pointer;
+    transition: 0.15s ease;
+    background: var(--bg-elev2);
+  }
+  .dropzone.dragover { border-color: var(--accent); background: var(--accent-soft); }
+  .field { margin-bottom: 0.9rem; }
+  .field label { display: block; font-size: 0.82rem; color: var(--muted); margin-bottom: 0.35rem; font-weight: 500; }
+  input, select, textarea {
+    width: 100%; padding: 0.58rem 0.75rem; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    font-size: 0.9rem; font-family: inherit;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+  .row { display: flex; gap: 0.65rem; align-items: center; }
+  .between { display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+  .muted { color: var(--muted); font-size: 0.86rem; }
+  .badge {
+    display: inline-block; padding: 0.18rem 0.55rem; border-radius: 999px;
+    font-size: 0.75rem; font-weight: 600; background: var(--accent-soft); color: var(--accent);
+  }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-red { background: rgba(239,68,68,0.15); color: var(--red); }
+  .file-item {
+    display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+    padding: 0.65rem 0.85rem; border: 1px solid var(--border); border-radius: 10px;
+    background: var(--bg-elev2); margin-top: 0.55rem;
+  }
+  .progress-wrap {
+    height: 10px; border-radius: 999px; background: var(--bg); overflow: hidden;
+    border: 1px solid var(--border); margin: 0.65rem 0;
+  }
+  .progress-bar { height: 100%; background: var(--accent); width: 0%; transition: width 0.12s linear; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
+  th, td { text-align: left; padding: 0.68rem 0.6rem; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  .tabs { display: flex; gap: 0.4rem; margin-bottom: 1rem; flex-wrap: wrap; }
+  .tab { padding: 0.45rem 0.85rem; border-radius: 8px; cursor: pointer; font-size: 0.86rem; color: var(--muted); border: 1px solid transparent; }
+  .tab.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(79,124,255,0.3); font-weight: 600; }
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.68);
+    display: flex; align-items: center; justify-content: center; z-index: 100; padding: 1rem;
+  }
+  .modal { max-width: 680px; width: 100%; max-height: 90vh; overflow-y: auto; }
+  .toast {
+    position: fixed; bottom: 1.25rem; right: 1.25rem; z-index: 120;
+    background: var(--bg-elev2); border: 1px solid var(--accent); color: var(--text);
+    padding: 0.7rem 1rem; border-radius: 10px; box-shadow: var(--shadow); font-size: 0.88rem;
+  }
+  .hero { text-align: center; padding: 3.5rem 1.25rem; max-width: 640px; margin: 1.5rem auto; }
+  .hero h1 { font-size: 2.2rem; margin: 0.5rem 0; }
+  footer { text-align: center; padding: 1rem; color: var(--muted); font-size: 0.78rem; border-top: 1px solid var(--border); }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem; }
+  .stat-box { background: var(--bg-elev2); border: 1px solid var(--border); border-radius: 10px; padding: 0.85rem; }
+  .stat-val { font-size: 1.35rem; font-weight: 700; margin-top: 0.25rem; }
+</style>
+</head>
+<body>
+<header>
+  <nav class="nav">
+    <div class="brand" onclick="go('/')">
+      <img src="/img/logo.png" onerror="this.style.display='none'" alt="Logo" />
+      <span id="brand-name">Pingvin Share</span>
+      <span class="badge">Rust</span>
+    </div>
+    <div class="nav-links" id="nav-links"></div>
+  </nav>
+</header>
+
+<main id="app"></main>
+<footer id="footer">Pingvin Share (pingvin-rs)</footer>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+
+<script>
+const state = {
+  configs: {},
+  oauthProviders: [],
+  user: null,
+  files: [],
+  uploading: false,
+  abortCtrl: null,
+  theme: localStorage.getItem('pv_theme') || 'dark',
+};
+
+// Minimal pure-JS QR Code SVG generator (Byte mode, Version 1-6, ECC-L)
+function qrSvg(text, size = 180) {
+  const bytes = new TextEncoder().encode(text);
+  // Select smallest version (1..6) in Byte mode ECC-L (capacities: 17, 32, 53, 78, 106, 134)
+  const cap = [0, 17, 32, 53, 78, 106, 134];
+  const tot = [0, 19, 34, 55, 80, 108, 136];
+  const ecc = [0, 7, 10, 15, 20, 26, 18]; // per block; v1-4 1 block, v5 1 block, v6 2 blocks
+  let ver = 1;
+  while (ver <= 6 && bytes.length > cap[ver]) ver++;
+  if (ver > 6) return `<div class="muted" style="font-size:0.8rem">URL too long for QR</div>`;
+
+  const n = 17 + ver * 4;
+  const mod = Array.from({ length: n }, () => new Int8Array(n)); // 0=empty, 1=white, 2=black, -1=reserved
+  const set = (r, c, v) => { if (r >= 0 && r < n && c >= 0 && c < n) mod[r][c] = v ? 2 : 1; };
+  const finder = (r, c) => {
+    for (let dr = -1; dr <= 7; dr++) for (let dc = -1; dc <= 7; dc++) {
+      if (r + dr < 0 || r + dr >= n || c + dc < 0 || c + dc >= n) continue;
+      const inBox = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+      const blk = inBox && (dr === 0 || dr === 6 || dc === 0 || dc === 6 || (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4));
+      set(r + dr, c + dc, blk);
+    }
+  };
+  finder(0, 0); finder(0, n - 7); finder(n - 7, 0);
+  if (ver >= 2) {
+    const pos = n - 7;
+    for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+      set(pos + dr, pos + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+    }
+  }
+  for (let i = 8; i < n - 8; i++) { set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  set(n - 8, 8, 1);
+  for (let i = 0; i < 9; i++) {
+    if (!mod[8][i]) mod[8][i] = -1;
+    if (!mod[i][8]) mod[i][8] = -1;
+    if (i < 8 && !mod[8][n - 1 - i]) mod[8][n - 1 - i] = -1;
+    if (i < 7 && !mod[n - 1 - i][8]) mod[n - 1 - i][8] = -1;
+  }
+
+  // Build data codewords
+  const bits = [];
+  const pushBits = (v, len) => { for (let i = len - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+  pushBits(4, 4); // Byte mode
+  pushBits(bytes.length, 8);
+  for (const b of bytes) pushBits(b, 8);
+  const dataLen = tot[ver];
+  pushBits(0, Math.min(4, dataLen * 8 - bits.length));
+  while (bits.length % 8 !== 0) bits.push(0);
+  const cw = [];
+  for (let i = 0; i < bits.length; i += 8) {
+    let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j]; cw.push(b);
+  }
+  let pad = 0xec;
+  while (cw.length < dataLen) { cw.push(pad); pad = pad === 0xec ? 0x11 : 0xec; }
+
+  // GF(256) RS
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 0x11d; }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const mul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+  const rsGen = deg => {
+    let g = [1];
+    for (let i = 0; i < deg; i++) {
+      const ng = new Array(g.length + 1).fill(0);
+      for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= mul(g[j], exp[i]); }
+      g = ng;
+    }
+    return g;
+  };
+  const rsRem = (data, deg) => {
+    const gen = rsGen(deg), res = data.concat(new Array(deg).fill(0));
+    for (let i = 0; i < data.length; i++) {
+      const c = res[i];
+      if (c) for (let j = 0; j < gen.length; j++) res[i + j] ^= mul(gen[j], c);
+    }
+    return res.slice(data.length);
+  };
+
+  let stream = [];
+  if (ver <= 5) {
+    stream = cw.concat(rsRem(cw, ecc[ver]));
+  } else {
+    const b1 = cw.slice(0, 68), b2 = cw.slice(68);
+    const e1 = rsRem(b1, 18), e2 = rsRem(b2, 18);
+    for (let i = 0; i < 68; i++) { stream.push(b1[i], b2[i]); }
+    for (let i = 0; i < 18; i++) { stream.push(e1[i], e2[i]); }
+  }
+
+  // Place bits (mask 0: (r+c)%2 === 0)
+  const sBits = [];
+  for (const b of stream) for (let i = 7; i >= 0; i--) sBits.push((b >> i) & 1);
+  let bi = 0, up = true;
+  for (let col = n - 1; col > 0; col -= 2) {
+    if (col === 6) col--;
+    for (let i = 0; i < n; i++) {
+      const r = up ? n - 1 - i : i;
+      for (let dc = 0; dc < 2; dc++) {
+        const c = col - dc;
+        if (mod[r][c] === 0) {
+          const bit = bi < sBits.length ? sBits[bi++] : 0;
+          mod[r][c] = (bit ^ (((r + c) % 2) === 0 ? 1 : 0)) ? 2 : 1;
+        }
+      }
+    }
+    up = !up;
+  }
+
+  // Format info for ECC-L (01), Mask 0 (000) -> 01000 -> BCH -> 111011111000100 (0x77c4)
+  const fmt = 0x77c4;
+  const fCoords1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const fCoords2 = [[n-1,8],[n-2,8],[n-3,8],[n-4,8],[n-5,8],[n-6,8],[n-7,8],[8,n-8],[8,n-7],[8,n-6],[8,n-5],[8,n-4],[8,n-3],[8,n-2],[8,n-1]];
+  for (let i = 0; i < 15; i++) {
+    const b = (fmt >> (14 - i)) & 1;
+    set(fCoords1[i][0], fCoords1[i][1], b);
+    set(fCoords2[i][0], fCoords2[i][1], b);
+  }
+
+  let rects = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    if (mod[r][c] === 2) rects += `<rect x="${c + 2}" y="${r + 2}" width="1" height="1"/>`;
+  }
+  const vb = n + 4;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${vb} ${vb}" style="background:#fff;border-radius:10px;padding:4px"><g fill="#000">${rects}</g></svg>`;
+}
+
+document.documentElement.setAttribute('data-theme', state.theme);
+
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('pv_theme', state.theme);
+  document.documentElement.setAttribute('data-theme', state.theme);
+  renderNav();
+}
+
+function toast(msg, isErr = false) {
+  const root = document.getElementById('toast-root');
+  const el = document.createElement('div');
+  el.className = 'toast';
+  if (isErr) el.style.borderColor = 'var(--red)';
+  el.textContent = msg;
+  root.appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+function fmtBytes(n) {
+  n = Number(n || 0);
+  if (n < 1024) return n + ' B';
+  const units = ['KB','MB','GB','TB'];
+  let i = -1;
+  do { n /= 1024; i++; } while (n >= 1024 && i < units.length - 1);
+  return n.toFixed(n >= 100 ? 0 : 1) + ' ' + units[i];
+}
+
+function fmtDate(iso) {
+  if (!iso) return 'Never';
+  const d = new Date(iso);
+  if (isNaN(d)) return iso;
+  return d.toLocaleString();
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function api(url, opts = {}, retry = true) {
+  const res = await fetch(url, { credentials: 'include', ...opts });
+  if ((res.status === 401 || res.status === 403) && retry && !url.startsWith('/api/auth/')) {
+    const r = await fetch('/api/auth/token', { method: 'POST', credentials: 'include' });
+    if (r.ok) return api(url, opts, false);
+  }
+  const ct = res.headers.get('content-type') || '';
+  const data = ct.includes('application/json') ? await res.json() : await res.text();
+  if (!res.ok) {
+    const msg = (data && data.message) ? data.message : (typeof data === 'string' ? data : 'Request failed');
+    const err = new Error(msg);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function cfg(key, fallback = '') {
+  return state.configs[key] !== undefined ? state.configs[key] : fallback;
+}
+
+async function bootstrap() {
+  try {
+    const list = await api('/api/configs', {}, false);
+    state.configs = {};
+    for (const item of list) state.configs[item.key] = item.value;
+  } catch {}
+  try {
+    state.oauthProviders = await api('/api/oauth/available', {}, false);
+  } catch { state.oauthProviders = []; }
+  const appName = cfg('general.appName', 'Pingvin Share');
+  document.title = appName;
+  document.getElementById('brand-name').textContent = appName;
+  renderFooter();
+
+  try {
+    state.user = await api('/api/users/me');
+  } catch {
+    state.user = null;
+  }
+  renderNav();
+  route();
+}
+
+function renderFooter() {
+  const f = document.getElementById('footer');
+  let html = `<span>${esc(cfg('general.appName', 'Pingvin Share'))} (pingvin-rs)</span>`;
+  if (cfg('legal.enabled') === 'true') {
+    if (cfg('legal.imprintText') || cfg('legal.imprintUrl')) {
+      const url = cfg('legal.imprintUrl');
+      html += url
+        ? ` • <a href="${esc(url)}" target="_blank" rel="noopener">Imprint</a>`
+        : ` • <a href="#" onclick="event.preventDefault();showLegalModal('Imprint', cfg('legal.imprintText'))">Imprint</a>`;
+    }
+    if (cfg('legal.privacyPolicyText') || cfg('legal.privacyPolicyUrl')) {
+      const url = cfg('legal.privacyPolicyUrl');
+      html += url
+        ? ` • <a href="${esc(url)}" target="_blank" rel="noopener">Privacy Policy</a>`
+        : ` • <a href="#" onclick="event.preventDefault();showLegalModal('Privacy Policy', cfg('legal.privacyPolicyText'))">Privacy Policy</a>`;
+    }
+  }
+  f.innerHTML = html;
+}
+
+function showLegalModal(title, text) {
+  showModal(`<div class="between" style="margin-bottom:0.75rem"><h3 style="margin:0">${esc(title)}</h3><button class="btn btn-ghost" onclick="closeModal()">✕</button></div><div style="white-space:pre-wrap;line-height:1.5">${esc(text)}</div>`);
+}
+
+function go(path) {
+  if (location.pathname !== path) history.pushState({}, '', path);
+  route();
+}
+
+window.addEventListener('popstate', route);
+
+function renderNav() {
+  const nav = document.getElementById('nav-links');
+  const u = state.user;
+  let html = `<button class="btn btn-ghost" onclick="toggleTheme()" title="Toggle theme">${state.theme === 'dark' ? '☀️' : '🌙'}</button>`;
+  if (u) {
+    html += `
+      <button class="btn btn-ghost" onclick="go('/upload')">Upload</button>
+      <button class="btn btn-ghost" onclick="go('/account/shares')">My Shares</button>
+      <button class="btn btn-ghost" onclick="go('/account/reverseShares')">Reverse Shares</button>
+      <button class="btn btn-ghost" onclick="go('/account')">Account</button>
+      ${u.isAdmin ? `<button class="btn btn-ghost" onclick="go('/admin')">Admin</button>` : ''}
+      <button class="btn" onclick="doSignOut()">Sign Out</button>
+    `;
+  } else {
+    if (cfg('share.allowUnauthenticatedShares') === 'true') {
+      html += `<button class="btn btn-ghost" onclick="go('/upload')">Upload</button>`;
+    }
+    html += `<button class="btn btn-primary" onclick="go('/auth/signIn')">Sign In</button>`;
+    if (cfg('share.allowRegistration') === 'true') {
+      html += `<button class="btn" onclick="go('/auth/signUp')">Sign Up</button>`;
+    }
+  }
+  nav.innerHTML = html;
+}
+
+async function doSignOut() {
+  await api('/api/auth/signOut', { method: 'POST' }, false).catch(() => {});
+  state.user = null;
+  renderNav();
+  go('/');
+}
+
+function route() {
+  const p = location.pathname;
+  if (p === '/' || p === '') {
+    if (state.user || cfg('share.allowUnauthenticatedShares') === 'true' || cfg('general.showHomePage') !== 'true') {
+      renderUpload();
+    } else {
+      renderHomeHero();
+    }
+    return;
+  }
+  if (p === '/upload') return renderUpload();
+  if (p.startsWith('/upload/')) return renderUpload(decodeURIComponent(p.slice(8)));
+  if (p.startsWith('/s/')) return renderShareView(decodeURIComponent(p.slice(3)));
+  if (p.startsWith('/share/')) return renderShareView(decodeURIComponent(p.slice(7)));
+  if (p === '/auth/signIn') return renderSignIn();
+  if (p === '/auth/signUp') return renderSignUp();
+  if (p === '/auth/resetPassword') return renderResetRequest();
+  if (p.startsWith('/auth/resetPassword/')) return renderResetConfirm(decodeURIComponent(p.slice(20)));
+  if (p === '/account') return renderAccount();
+  if (p === '/account/shares') return renderMyShares();
+  if (p === '/account/reverseShares') return renderReverseShares();
+  if (p === '/admin') return renderAdmin();
+  renderUpload();
+}
+
+function renderHomeHero() {
+  const appName = esc(cfg('general.appName', 'Pingvin Share'));
+  document.getElementById('app').innerHTML = `
+    <div class="card hero">
+      <img src="/img/logo.png" style="width:64px;height:64px;border-radius:14px" onerror="this.style.display='none'" />
+      <h1>${appName}</h1>
+      <p class="muted" style="font-size:1rem;line-height:1.5">
+        Fast, self-hosted file sharing powered by Rust. Upload files up to ${fmtBytes(cfg('share.maxSize', 1000000000))} and share secure links with expiration and password protection.
+      </p>
+      <div class="row" style="justify-content:center;margin-top:1.4rem">
+        <button class="btn btn-primary" onclick="go('/auth/signIn')">Sign In to Share</button>
+        ${cfg('share.allowRegistration') === 'true' ? `<button class="btn" onclick="go('/auth/signUp')">Create Account</button>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+let reverseMeta = null;
+async function renderUpload(reverseToken = null) {
+  reverseMeta = null;
+  if (reverseToken) {
+    try {
+      reverseMeta = await api('/api/reverseShares/' + encodeURIComponent(reverseToken));
+    } catch (e) {
+      document.getElementById('app').innerHTML = `<div class="card"><h3>Reverse Share Unavailable</h3><p class="muted">${esc(e.message)}</p></div>`;
+      return;
+    }
+  } else if (!state.user && cfg('share.allowUnauthenticatedShares') !== 'true') {
+    return go('/auth/signIn');
+  }
+
+  const maxSize = reverseMeta ? reverseMeta.maxShareSize : cfg('share.maxSize', '1000000000');
+  const showEmails = !reverseToken && cfg('email.enableShareEmailRecipients') === 'true';
+
+  document.getElementById('app').innerHTML = `
+    <div class="between" style="margin-bottom:1rem">
+      <div>
+        <h2 style="margin:0">${reverseToken ? 'Reverse Share Upload' : 'Share Files'}</h2>
+        <div class="muted">Max size: ${fmtBytes(maxSize)}${reverseMeta ? ` • Remaining uses: ${reverseMeta.remainingUses}` : ''}</div>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <div class="dropzone" id="dropzone" onclick="document.getElementById('file-input').click()">
+          <div style="font-size:2rem">📁</div>
+          <div style="font-weight:600;margin-top:0.35rem">Drop files here or click to browse</div>
+          <div class="muted" style="margin-top:0.25rem">Chunked streaming upload (${fmtBytes(cfg('share.chunkSize', 10000000))} chunks)</div>
+          <input type="file" id="file-input" multiple style="display:none" />
+        </div>
+        <div id="file-list"></div>
+        <div id="upload-progress" style="display:none;margin-top:1rem">
+          <div class="between">
+            <span id="up-status" class="muted">Uploading...</span>
+            <span id="up-pct" style="font-weight:600">0%</span>
+          </div>
+          <div class="progress-wrap"><div class="progress-bar" id="up-bar"></div></div>
+          <div class="between muted" style="font-size:0.8rem">
+            <span id="up-speed">0 MB/s</span>
+            <span id="up-eta">--</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0">Share Options</h3>
+        ${reverseMeta && reverseMeta.simplified ? '' : `
+          <div class="field">
+            <label>Share Name (optional)</label>
+            <input id="opt-name" placeholder="Project files" />
+          </div>
+          ${reverseToken ? '' : `
+          <div class="field">
+            <label>Custom Share ID (optional)</label>
+            <input id="opt-id" placeholder="Leave blank for random ID" oninput="checkShareId()" />
+            <div id="id-status" class="muted" style="font-size:0.78rem;margin-top:0.25rem"></div>
+          </div>
+          <div class="field">
+            <label>Expiration</label>
+            <select id="opt-exp">
+              <option value="15 minutes">15 minutes</option>
+              <option value="1 hour">1 hour</option>
+              <option value="1 day" selected>1 day</option>
+              <option value="3 days">3 days</option>
+              <option value="7 days">7 days</option>
+              <option value="30 days">30 days</option>
+              <option value="0 days">Never</option>
+            </select>
+          </div>`}
+          <div class="field">
+            <label>Description / Note (optional)</label>
+            <textarea id="opt-desc" rows="2" placeholder="Optional note for recipients..."></textarea>
+          </div>
+          ${reverseToken ? '' : `
+          <div class="field">
+            <label>Password Protection (optional)</label>
+            <input id="opt-pw" type="password" placeholder="Leave blank for no password" />
+          </div>
+          <div class="field">
+            <label>Max Views (optional)</label>
+            <input id="opt-views" type="number" min="1" placeholder="Unlimited" />
+          </div>`}
+          ${showEmails ? `
+          <div class="field">
+            <label>Email Recipients (comma-separated)</label>
+            <input id="opt-emails" placeholder="alice@example.com, bob@example.com" />
+          </div>` : ''}
+        `}
+        <button class="btn btn-primary" style="width:100%;padding:0.75rem" id="btn-share" onclick="startUpload('${esc(reverseToken || '')}')">
+          Create Share & Upload
+        </button>
+      </div>
+    </div>
+  `;
+
+  const dz = document.getElementById('dropzone');
+  const fi = document.getElementById('file-input');
+  fi.onchange = () => { addFiles(fi.files); fi.value = ''; };
+  dz.ondragover = e => { e.preventDefault(); dz.classList.add('dragover'); };
+  dz.ondragleave = () => dz.classList.remove('dragover');
+  dz.ondrop = e => { e.preventDefault(); dz.classList.remove('dragover'); addFiles(e.dataTransfer.files); };
+  renderFileList();
+}
+
+function addFiles(fileList) {
+  for (const f of fileList) state.files.push(f);
+  renderFileList();
+}
+
+function removeQueuedFile(idx) {
+  state.files.splice(idx, 1);
+  renderFileList();
+}
+
+function renderFileList() {
+  const el = document.getElementById('file-list');
+  if (!el) return;
+  if (!state.files.length) { el.innerHTML = ''; return; }
+  const total = state.files.reduce((a, f) => a + f.size, 0);
+  el.innerHTML = `<div class="between" style="margin-top:0.9rem"><span class="muted">${state.files.length} file(s) • ${fmtBytes(total)}</span><button class="btn btn-ghost" onclick="state.files=[];renderFileList()">Clear</button></div>` +
+    state.files.map((f, i) => `
+      <div class="file-item">
+        <div style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">
+          <div style="font-weight:500">${esc(f.name)}</div>
+          <div class="muted" style="font-size:0.78rem">${fmtBytes(f.size)}</div>
+        </div>
+        <button class="btn btn-danger" onclick="removeQueuedFile(${i})">✕</button>
+      </div>
+    `).join('');
+}
+
+let idCheckTimer = null;
+function checkShareId() {
+  clearTimeout(idCheckTimer);
+  const val = document.getElementById('opt-id').value.trim();
+  const st = document.getElementById('id-status');
+  if (!val) { st.textContent = ''; return; }
+  idCheckTimer = setTimeout(async () => {
+    try {
+      const r = await api('/api/shares/isShareIdAvailable/' + encodeURIComponent(val));
+      st.textContent = r.isAvailable ? '✓ Available' : '✕ Already taken or invalid';
+      st.style.color = r.isAvailable ? 'var(--green)' : 'var(--red)';
+    } catch { st.textContent = ''; }
+  }, 250);
+}
+
+async function startUpload(reverseToken) {
+  if (state.uploading) return;
+  if (!state.files.length) return toast('Please select at least one file', true);
+
+  const btn = document.getElementById('btn-share');
+  const prog = document.getElementById('upload-progress');
+  const bar = document.getElementById('up-bar');
+  const pctEl = document.getElementById('up-pct');
+  const stEl = document.getElementById('up-status');
+  const spdEl = document.getElementById('up-speed');
+  const etaEl = document.getElementById('up-eta');
+
+  state.uploading = true;
+  btn.disabled = true;
+  prog.style.display = 'block';
+
+  try {
+    const val = id => document.getElementById(id)?.value?.trim() || '';
+    const maxViewsRaw = val('opt-views');
+    const pw = val('opt-pw');
+    const emailsRaw = val('opt-emails');
+    const payload = {
+      id: val('opt-id') || null,
+      name: val('opt-name') || null,
+      description: val('opt-desc') || null,
+      expiration: val('opt-exp') || '1 day',
+      reverseShareToken: reverseToken || null,
+      recipients: emailsRaw ? emailsRaw.split(',').map(s => s.trim()).filter(Boolean) : null,
+      security: (pw || maxViewsRaw) ? {
+        password: pw || null,
+        maxViews: maxViewsRaw ? parseInt(maxViewsRaw, 10) : null,
+      } : null,
+    };
+
+    stEl.textContent = 'Creating share...';
+    const share = await api('/api/shares', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+
+    const chunkSize = Math.max(1024 * 1024, parseInt(cfg('share.chunkSize', '10000000'), 10) || 10000000);
+    const totalBytes = state.files.reduce((a, f) => a + f.size, 0);
+    let uploadedBytes = 0;
+    const t0 = Date.now();
+
+    for (let fi = 0; fi < state.files.length; fi++) {
+      const file = state.files[fi];
+      const fileId = crypto.randomUUID ? crypto.randomUUID() : (Date.now() + '_' + fi);
+      const totalChunks = Math.max(1, Math.ceil(file.size / chunkSize));
+
+      for (let ci = 0; ci < totalChunks; ci++) {
+        const start = ci * chunkSize;
+        const end = Math.min(file.size, start + chunkSize);
+        const blob = file.slice(start, end);
+        stEl.textContent = `Uploading ${file.name} (${ci + 1}/${totalChunks})`;
+
+        const qs = new URLSearchParams({
+          id: fileId,
+          name: file.name,
+          chunkIndex: String(ci),
+          totalChunks: String(totalChunks),
+        });
+        await api(`/api/shares/${encodeURIComponent(share.id)}/files?${qs}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream' },
+          body: blob,
+        });
+
+        uploadedBytes += (end - start);
+        const pct = totalBytes > 0 ? Math.min(100, Math.round((uploadedBytes / totalBytes) * 100)) : 100;
+        bar.style.width = pct + '%';
+        pctEl.textContent = pct + '%';
+
+        const elapsed = Math.max(0.1, (Date.now() - t0) / 1000);
+        const bps = uploadedBytes / elapsed;
+        spdEl.textContent = fmtBytes(bps) + '/s';
+        const rem = bps > 0 ? Math.round((totalBytes - uploadedBytes) / bps) : 0;
+        etaEl.textContent = rem > 0 ? `${rem}s left` : 'finishing...';
+      }
+    }
+
+    stEl.textContent = 'Finalizing share...';
+    await api(`/api/shares/${encodeURIComponent(share.id)}/complete`, { method: 'POST' });
+
+    state.files = [];
+    renderFileList();
+    showShareCreatedModal(share.id);
+  } catch (e) {
+    toast(e.message || 'Upload failed', true);
+  } finally {
+    state.uploading = false;
+    btn.disabled = false;
+  }
+}
+
+function showShareCreatedModal(shareId) {
+  const url = `${location.origin}/s/${encodeURIComponent(shareId)}`;
+  showModal(`
+    <div class="between" style="margin-bottom:0.75rem">
+      <h3 style="margin:0">Share Ready 🎉</h3>
+      <button class="btn btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <p class="muted">Anyone with this link can access the shared files:</p>
+    <div class="row" style="margin-bottom:1rem">
+      <input id="created-url" value="${esc(url)}" readonly onclick="this.select()" />
+      <button class="btn btn-primary" onclick="copyText('${esc(url)}')">Copy</button>
+    </div>
+    <div style="text-align:center;margin:1rem 0">${qrSvg(url, 170)}</div>
+    <div style="text-align:center;margin:0.5rem 0">
+      <a href="/s/${encodeURIComponent(shareId)}" onclick="event.preventDefault();closeModal();go('/s/${encodeURIComponent(shareId)}')" class="btn">Open Share Page</a>
+    </div>
+  `);
+}
+
+function copyText(text) {
+  navigator.clipboard?.writeText(text).then(() => toast('Link copied!')).catch(() => toast('Copy failed', true));
+}
+
+async function renderShareView(shareId) {
+  const app = document.getElementById('app');
+  app.innerHTML = `<div class="card">Loading share...</div>`;
+  try {
+    const share = await api('/api/shares/' + encodeURIComponent(shareId));
+    const shareUrl = `${location.origin}/s/${encodeURIComponent(shareId)}`;
+    const totalSize = (share.files || []).reduce((a, f) => a + Number(f.size || 0), 0);
+
+    app.innerHTML = `
+      <div class="card">
+        <div class="between" style="margin-bottom:1rem">
+          <div>
+            <h2 style="margin:0">${esc(share.name || 'Shared Files')}</h2>
+            <div class="muted" style="margin-top:0.25rem">
+              ${share.files.length} file(s) • ${fmtBytes(totalSize)} • ${share.views} view(s) • Expires: ${fmtDate(share.expiration)}
+            </div>
+          </div>
+          <div class="row">
+            <button class="btn" onclick="showQrModal('${esc(shareUrl)}')">QR</button>
+            <button class="btn" onclick="copyText('${esc(shareUrl)}')">Copy Link</button>
+            ${share.files.length > 1 ? `<a class="btn btn-primary" href="/api/shares/${encodeURIComponent(shareId)}/files/zip">Download All (ZIP)</a>` : ''}
+          </div>
+        </div>
+        ${share.description ? `<div class="card" style="background:var(--bg-elev2);padding:0.85rem;margin-bottom:1rem">${esc(share.description)}</div>` : ''}
+        <div>
+          ${(share.files || []).map(f => {
+            const dlUrl = `/api/shares/${encodeURIComponent(shareId)}/files/${encodeURIComponent(f.id)}`;
+            const prevUrl = dlUrl + '?download=false';
+            return `
+              <div class="file-item">
+                <div style="overflow:hidden;text-overflow:ellipsis">
+                  <div style="font-weight:500">${esc(f.name)}</div>
+                  <div class="muted" style="font-size:0.8rem">${fmtBytes(f.size)}</div>
+                </div>
+                <div class="row">
+                  <button class="btn" onclick="previewFile('${esc(prevUrl)}', '${esc(f.name)}')">Preview</button>
+                  <a class="btn btn-primary" href="${esc(dlUrl)}">Download</a>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  } catch (e) {
+    if (e.status === 403 && e.message.toLowerCase().includes('password')) {
+      app.innerHTML = `
+        <div class="card" style="max-width:440px;margin:2rem auto">
+          <h3 style="margin-top:0">Password Required</h3>
+          <p class="muted">This share is protected with a password.</p>
+          <div class="field"><input id="share-pw" type="password" placeholder="Enter share password" onkeydown="if(event.key==='Enter')unlockShare('${esc(shareId)}')" /></div>
+          <button class="btn btn-primary" style="width:100%" onclick="unlockShare('${esc(shareId)}')">Unlock</button>
+        </div>
+      `;
+      return;
+    }
+    app.innerHTML = `<div class="card"><h3>Share Unavailable</h3><p class="muted">${esc(e.message)}</p></div>`;
+  }
+}
+
+async function unlockShare(shareId) {
+  const pw = document.getElementById('share-pw').value;
+  try {
+    await api(`/api/shares/${encodeURIComponent(shareId)}/token`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ password: pw }),
+    });
+    renderShareView(shareId);
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function previewFile(url, name) {
+  const ext = (name.split('.').pop() || '').toLowerCase();
+  let body = '';
+  if (['png','jpg','jpeg','gif','webp','svg'].includes(ext)) {
+    body = `<img src="${esc(url)}" style="max-width:100%;max-height:70vh;border-radius:8px;display:block;margin:0 auto" />`;
+  } else if (['mp4','webm','mov'].includes(ext)) {
+    body = `<video src="${esc(url)}" controls autoplay style="width:100%;max-height:70vh;border-radius:8px"></video>`;
+  } else if (['mp3','wav','ogg','flac','m4a'].includes(ext)) {
+    body = `<audio src="${esc(url)}" controls autoplay style="width:100%"></audio>`;
+  } else if (ext === 'pdf') {
+    body = `<iframe src="${esc(url)}" style="width:100%;height:70vh;border:none;border-radius:8px"></iframe>`;
+  } else if (['txt','md','json','log','csv','yml','yaml','xml','rs','py','js','ts','html','css'].includes(ext)) {
+    try {
+      const r = await fetch(url, { credentials: 'include' });
+      const txt = await r.text();
+      body = `<pre style="white-space:pre-wrap;word-break:break-word;max-height:65vh;overflow:auto;background:var(--bg);padding:1rem;border-radius:8px">${esc(txt.slice(0, 200000))}</pre>`;
+    } catch { body = `<p class="muted">Failed to load preview.</p>`; }
+  } else {
+    body = `<p class="muted">Inline preview not available for .${esc(ext)}. Use Download instead.</p>`;
+  }
+  showModal(`
+    <div class="between" style="margin-bottom:0.75rem">
+      <h3 style="margin:0;overflow:hidden;text-overflow:ellipsis">${esc(name)}</h3>
+      <button class="btn btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    ${body}
+  `);
+}
+
+function showQrModal(url) {
+  showModal(`
+    <div class="between" style="margin-bottom:0.75rem"><h3 style="margin:0">Share QR Code</h3><button class="btn btn-ghost" onclick="closeModal()">✕</button></div>
+    <div style="text-align:center;margin:1rem 0">${qrSvg(url, 210)}</div>
+    <div class="muted" style="text-align:center;word-break:break-all;font-size:0.8rem">${esc(url)}</div>
+  `);
+}
+
+function oauthButtonsHtml() {
+  if (!state.oauthProviders || !state.oauthProviders.length) return '';
+  const labels = { google: 'Google', github: 'GitHub', discord: 'Discord', microsoft: 'Microsoft', oidc: 'OIDC SSO' };
+  return `
+    <div style="margin-top:1rem;border-top:1px solid var(--border);padding-top:1rem">
+      <div class="muted" style="text-align:center;margin-bottom:0.6rem;font-size:0.8rem">Or continue with</div>
+      <div style="display:flex;flex-direction:column;gap:0.45rem">
+        ${state.oauthProviders.map(p => `<a class="btn" href="/api/oauth/auth/${encodeURIComponent(p)}">Continue with ${esc(labels[p] || p)}</a>`).join('')}
+      </div>
+    </div>
+  `;
+}
+
+function renderSignIn() {
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="max-width:420px;margin:2rem auto">
+      <h2 style="margin-top:0">Sign In</h2>
+      <div class="field"><label>Username or Email</label><input id="si-id" autocomplete="username" /></div>
+      <div class="field"><label>Password</label><input id="si-pw" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doSignIn()" /></div>
+      <div id="si-totp-wrap" style="display:none" class="field"><label>2FA TOTP Code</label><input id="si-totp" placeholder="123456" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doSignIn()">Sign In</button>
+      ${oauthButtonsHtml()}
+      <div class="between" style="margin-top:0.85rem;font-size:0.84rem">
+        <a href="/auth/resetPassword" onclick="event.preventDefault();go('/auth/resetPassword')">Forgot password?</a>
+        ${cfg('share.allowRegistration') === 'true' ? `<a href="/auth/signUp" onclick="event.preventDefault();go('/auth/signUp')">Sign Up</a>` : ''}
+      </div>
+    </div>
+  `;
+}
+
+function renderResetRequest() {
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="max-width:420px;margin:2rem auto">
+      <h2 style="margin-top:0">Reset Password</h2>
+      <p class="muted">Enter your account email to receive a password reset link.</p>
+      <div class="field"><label>Email</label><input id="rp-email" type="email" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doResetReq()">Send Reset Link</button>
+    </div>
+  `;
+}
+
+async function doResetReq() {
+  const email = document.getElementById('rp-email').value.trim();
+  if (!email) return toast('Enter an email address', true);
+  try {
+    await api('/api/auth/resetPassword/' + encodeURIComponent(email), { method: 'POST' }, false);
+    toast('If the account exists, a reset email was sent.');
+    go('/auth/signIn');
+  } catch (e) { toast(e.message, true); }
+}
+
+function renderResetConfirm(token) {
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="max-width:420px;margin:2rem auto">
+      <h2 style="margin-top:0">Set New Password</h2>
+      <div class="field"><label>New Password (min 8 chars)</label><input id="rpc-pw" type="password" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doResetConfirm('${esc(token)}')">Update Password</button>
+    </div>
+  `;
+}
+
+async function doResetConfirm(token) {
+  try {
+    await api('/api/auth/resetPassword', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ token, password: document.getElementById('rpc-pw').value }),
+    }, false);
+    toast('Password updated! You can now sign in.');
+    go('/auth/signIn');
+  } catch (e) { toast(e.message, true); }
+}
+
+let pendingLoginToken = null;
+async function doSignIn() {
+  try {
+    if (pendingLoginToken) {
+      const code = document.getElementById('si-totp').value.trim();
+      await api('/api/auth/signIn/totp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ loginToken: pendingLoginToken, totp: code }),
+      }, false);
+      pendingLoginToken = null;
+    } else {
+      const id = document.getElementById('si-id').value.trim();
+      const pw = document.getElementById('si-pw').value;
+      const r = await api('/api/auth/signIn', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: id, username: id, password: pw }),
+      }, false);
+      if (r.loginToken) {
+        pendingLoginToken = r.loginToken;
+        document.getElementById('si-totp-wrap').style.display = 'block';
+        return toast('Enter your 2FA TOTP code');
+      }
+    }
+    state.user = await api('/api/users/me');
+    renderNav();
+    go('/upload');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+function renderSignUp() {
+  document.getElementById('app').innerHTML = `
+    <div class="card" style="max-width:420px;margin:2rem auto">
+      <h2 style="margin-top:0">Sign Up</h2>
+      <div class="field"><label>Username</label><input id="su-user" /></div>
+      <div class="field"><label>Email</label><input id="su-email" type="email" /></div>
+      <div class="field"><label>Password (min 8 chars)</label><input id="su-pw" type="password" onkeydown="if(event.key==='Enter')doSignUp()" /></div>
+      <button class="btn btn-primary" style="width:100%" onclick="doSignUp()">Create Account</button>
+    </div>
+  `;
+}
+
+async function doSignUp() {
+  try {
+    await api('/api/auth/signUp', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('su-user').value.trim(),
+        email: document.getElementById('su-email').value.trim(),
+        password: document.getElementById('su-pw').value,
+      }),
+    }, false);
+    state.user = await api('/api/users/me');
+    renderNav();
+    go('/upload');
+  } catch (e) {
+    toast(e.message, true);
+  }
+}
+
+async function renderMyShares() {
+  if (!state.user) return go('/auth/signIn');
+  const shares = await api('/api/shares');
+  document.getElementById('app').innerHTML = `
+    <div class="between" style="margin-bottom:1rem">
+      <h2 style="margin:0">My Shares</h2>
+      <button class="btn btn-primary" onclick="go('/upload')">+ New Share</button>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      ${!shares.length ? `<p class="muted">You haven't created any shares yet.</p>` : `
+      <table>
+        <thead><tr><th>Share</th><th>Files</th><th>Size</th><th>Views</th><th>Expires</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${shares.map(s => `
+            <tr>
+              <td><a href="/s/${esc(s.id)}" onclick="event.preventDefault();go('/s/${esc(s.id)}')"><strong>${esc(s.name || s.id)}</strong></a><div class="muted" style="font-size:0.76rem">${esc(s.id)} ${s.hasPassword ? '🔒' : ''}</div></td>
+              <td>${s.fileCount}</td>
+              <td>${fmtBytes(s.size)}</td>
+              <td>${s.views}</td>
+              <td>${fmtDate(s.expiration)}</td>
+              <td>
+                <div class="row">
+                  <button class="btn" onclick="showQrModal('${esc(location.origin + '/s/' + s.id)}')">QR</button>
+                  <button class="btn" onclick="copyText('${esc(location.origin + '/s/' + s.id)}')">Copy</button>
+                  <button class="btn" onclick="toggleLockShare('${esc(s.id)}', ${s.uploadLocked})">${s.uploadLocked ? 'Unlock' : 'Lock'}</button>
+                  <button class="btn btn-danger" onclick="delShare('${esc(s.id)}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+async function toggleLockShare(id, isLocked) {
+  try {
+    await api('/api/shares/' + encodeURIComponent(id) + '/complete', { method: isLocked ? 'DELETE' : 'POST' });
+    toast(isLocked ? 'Share unlocked' : 'Share locked');
+    renderMyShares();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function delShare(id) {
+  if (!confirm(`Delete share "${id}" and all its files?`)) return;
+  try {
+    await api('/api/shares/' + encodeURIComponent(id), { method: 'DELETE' });
+    toast('Share deleted');
+    route();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function renderReverseShares() {
+  if (!state.user) return go('/auth/signIn');
+  const list = await api('/api/reverseShares');
+  document.getElementById('app').innerHTML = `
+    <div class="between" style="margin-bottom:1rem">
+      <h2 style="margin:0">Reverse Shares</h2>
+      <button class="btn btn-primary" onclick="openCreateReverseModal()">+ New Reverse Share</button>
+    </div>
+    <div class="card" style="overflow-x:auto">
+      ${!list.length ? `<p class="muted">No reverse share links yet. Create one to let others upload files to you.</p>` : `
+      <table>
+        <thead><tr><th>Token</th><th>Max Size</th><th>Remaining Uses</th><th>Expires</th><th>Actions</th></tr></thead>
+        <tbody>
+          ${list.map(r => `
+            <tr>
+              <td><code>${esc(r.token)}</code></td>
+              <td>${fmtBytes(r.maxShareSize)}</td>
+              <td>${r.remainingUses}</td>
+              <td>${fmtDate(r.shareExpiration)}</td>
+              <td>
+                <div class="row">
+                  <button class="btn" onclick="copyText('${esc(location.origin + '/upload/' + r.token)}')">Copy Upload Link</button>
+                  <button class="btn btn-danger" onclick="delReverse('${esc(r.id)}')">Delete</button>
+                </div>
+              </td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>`}
+    </div>
+  `;
+}
+
+function openCreateReverseModal() {
+  showModal(`
+    <div class="between" style="margin-bottom:0.75rem">
+      <h3 style="margin:0">Create Reverse Share</h3>
+      <button class="btn btn-ghost" onclick="closeModal()">✕</button>
+    </div>
+    <div class="field"><label>Share Expiration</label>
+      <select id="rv-exp"><option value="1 day">1 day</option><option value="7 days" selected>7 days</option><option value="30 days">30 days</option><option value="0 days">Never</option></select>
+    </div>
+    <div class="field"><label>Max Share Size (bytes)</label><input id="rv-size" value="1000000000" /></div>
+    <div class="field"><label>Max Uses</label><input id="rv-uses" type="number" value="1" min="1" /></div>
+    <div class="field row"><input id="rv-pub" type="checkbox" checked style="width:auto" /><label style="margin:0">Allow unauthenticated uploads</label></div>
+    <div class="field row"><input id="rv-simp" type="checkbox" style="width:auto" /><label style="margin:0">Simplified UI</label></div>
+    <button class="btn btn-primary" style="width:100%" onclick="createReverse()">Create</button>
+  `);
+}
+
+async function createReverse() {
+  try {
+    await api('/api/reverseShares', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        shareExpiration: document.getElementById('rv-exp').value,
+        maxShareSize: document.getElementById('rv-size').value,
+        maxUseCount: parseInt(document.getElementById('rv-uses').value, 10) || 1,
+        publicAccess: document.getElementById('rv-pub').checked,
+        simplified: document.getElementById('rv-simp').checked,
+        sendEmailNotification: false,
+      }),
+    });
+    closeModal();
+    toast('Reverse share created');
+    renderReverseShares();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function delReverse(id) {
+  await api('/api/reverseShares/' + encodeURIComponent(id), { method: 'DELETE' });
+  toast('Deleted');
+  renderReverseShares();
+}
+
+async function renderAccount() {
+  if (!state.user) return go('/auth/signIn');
+  const u = state.user;
+  let oauthStatus = {};
+  try { oauthStatus = await api('/api/oauth/status'); } catch {}
+  const linked = Object.keys(oauthStatus);
+
+  document.getElementById('app').innerHTML = `
+    <h2 style="margin-top:0">Account</h2>
+    <div class="grid-2">
+      <div class="card">
+        <h3 style="margin-top:0">Profile</h3>
+        <div class="field"><label>Username</label><input id="ac-user" value="${esc(u.username)}" /></div>
+        <div class="field"><label>Email</label><input id="ac-email" value="${esc(u.email)}" /></div>
+        <button class="btn btn-primary" onclick="saveProfile()">Save Profile</button>
+        <hr style="border-color:var(--border);margin:1.25rem 0" />
+        <h3 style="margin-top:0">Two-Factor Authentication (TOTP)</h3>
+        ${u.totpEnabled ? `
+          <p class="muted">2FA is currently <span class="badge badge-green">Enabled</span></p>
+          <div class="row"><input id="totp-dis-code" placeholder="Enter 6-digit code to disable" /><button class="btn btn-danger" onclick="disableTotp()">Disable 2FA</button></div>
+        ` : `
+          <p class="muted">Protect your account with an authenticator app.</p>
+          <button class="btn" onclick="startEnableTotp()">Enable 2FA</button>
+          <div id="totp-setup" style="display:none;margin-top:1rem"></div>
+        `}
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0">Change Password</h3>
+        <div class="field"><label>Current Password</label><input id="ac-oldpw" type="password" /></div>
+        <div class="field"><label>New Password</label><input id="ac-newpw" type="password" /></div>
+        <button class="btn btn-primary" onclick="savePassword()">Update Password</button>
+        ${linked.length ? `
+          <hr style="border-color:var(--border);margin:1.25rem 0" />
+          <h3 style="margin-top:0">Linked OAuth Accounts</h3>
+          ${linked.map(p => `<div class="file-item"><span><strong>${esc(p)}</strong> (${esc(oauthStatus[p].providerUsername || '')})</span><button class="btn btn-danger" onclick="unlinkOAuth('${esc(p)}')">Unlink</button></div>`).join('')}
+        ` : ''}
+      </div>
+    </div>
+  `;
+}
+
+async function startEnableTotp() {
+  try {
+    const r = await api('/api/auth/totp/enable', { method: 'POST' });
+    const box = document.getElementById('totp-setup');
+    box.style.display = 'block';
+    box.innerHTML = `
+      <div style="text-align:center;margin-bottom:0.75rem">${qrSvg(r.totpAuthUrl, 170)}</div>
+      <div class="muted" style="font-size:0.8rem;margin-bottom:0.5rem">Secret: <code>${esc(r.totpSecret)}</code></div>
+      <div class="row"><input id="totp-ver-code" placeholder="Enter 6-digit code" /><button class="btn btn-primary" onclick="verifyTotpSetup()">Verify</button></div>
+    `;
+  } catch (e) { toast(e.message, true); }
+}
+
+async function verifyTotpSetup() {
+  try {
+    await api('/api/auth/totp/verify', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: document.getElementById('totp-ver-code').value.trim() }),
+    });
+    state.user = await api('/api/users/me');
+    toast('2FA enabled!');
+    renderAccount();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function disableTotp() {
+  try {
+    await api('/api/auth/totp/disable', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ code: document.getElementById('totp-dis-code').value.trim() }),
+    });
+    state.user = await api('/api/users/me');
+    toast('2FA disabled');
+    renderAccount();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function unlinkOAuth(provider) {
+  await api('/api/oauth/unlink/' + encodeURIComponent(provider), { method: 'POST' });
+  toast('Unlinked ' + provider);
+  renderAccount();
+}
+
+async function saveProfile() {
+  try {
+    state.user = await api('/api/users/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('ac-user').value.trim(),
+        email: document.getElementById('ac-email').value.trim(),
+      }),
+    });
+    toast('Profile updated');
+  } catch (e) { toast(e.message, true); }
+}
+
+async function savePassword() {
+  try {
+    await api('/api/auth/password', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        oldPassword: document.getElementById('ac-oldpw').value,
+        password: document.getElementById('ac-newpw').value,
+      }),
+    });
+    toast('Password updated');
+  } catch (e) { toast(e.message, true); }
+}
+
+let adminTab = 'settings';
+let adminCat = 'general';
+async function renderAdmin() {
+  if (!state.user || !state.user.isAdmin) return go('/');
+  const stats = await api('/api/system/stats');
+  document.getElementById('app').innerHTML = `
+    <h2 style="margin-top:0">Admin Panel</h2>
+    <div class="stats-grid">
+      <div class="stat-box"><div class="muted">Active Shares</div><div class="stat-val">${stats.shares}</div></div>
+      <div class="stat-box"><div class="muted">Total Files</div><div class="stat-val">${stats.files}</div></div>
+      <div class="stat-box"><div class="muted">Storage Used</div><div class="stat-val">${fmtBytes(stats.totalStorageBytes)}</div></div>
+      <div class="stat-box"><div class="muted">Users</div><div class="stat-val">${stats.users}</div></div>
+      <div class="stat-box"><div class="muted">Rust RSS RAM</div><div class="stat-val" style="color:var(--green)">${(stats.memoryRssKb / 1024).toFixed(1)} MiB</div></div>
+    </div>
+    <div class="tabs">
+      <div class="tab ${adminTab==='settings'?'active':''}" onclick="adminTab='settings';renderAdmin()">Settings</div>
+      <div class="tab ${adminTab==='shares'?'active':''}" onclick="adminTab='shares';renderAdmin()">All Shares</div>
+      <div class="tab ${adminTab==='users'?'active':''}" onclick="adminTab='users';renderAdmin()">Users</div>
+    </div>
+    <div id="admin-body" class="card">Loading...</div>
+  `;
+  if (adminTab === 'settings') await renderAdminSettings();
+  if (adminTab === 'shares') await renderAdminShares();
+  if (adminTab === 'users') await renderAdminUsers();
+}
+
+async function renderAdminSettings() {
+  const cats = ['general', 'share', 'email', 'smtp', 'oauth', 'legal'];
+  const items = await api('/api/configs/admin/' + adminCat);
+  document.getElementById('admin-body').innerHTML = `
+    <div class="tabs">
+      ${cats.map(c => `<div class="tab ${adminCat===c?'active':''}" onclick="adminCat='${c}';renderAdminSettings()">${c.toUpperCase()}</div>`).join('')}
+    </div>
+    <form onsubmit="event.preventDefault();saveAdminConfig()">
+      ${items.map(it => {
+        if (it.type === 'boolean') {
+          return `<div class="field row"><input type="checkbox" data-cfg-key="${esc(it.key)}" ${it.value==='true'?'checked':''} style="width:auto" /><label style="margin:0">${esc(it.name)}</label></div>`;
+        }
+        if (it.type === 'text') {
+          return `<div class="field"><label>${esc(it.name)}</label><textarea rows="3" data-cfg-key="${esc(it.key)}">${esc(it.value)}</textarea></div>`;
+        }
+        return `<div class="field"><label>${esc(it.name)} <span class="muted">(${esc(it.type)})</span></label><input type="${it.obscured?'password':'text'}" data-cfg-key="${esc(it.key)}" value="${esc(it.value)}" /></div>`;
+      }).join('')}
+      <button class="btn btn-primary" type="submit">Save ${esc(adminCat)} Settings</button>
+    </form>
+    ${adminCat === 'general' ? `
+      <hr style="border-color:var(--border);margin:1.25rem 0" />
+      <h4 style="margin:0 0 0.5rem">Custom Logo</h4>
+      <div class="row"><input type="file" id="logo-file" accept="image/*" /><button class="btn" onclick="uploadLogo()">Upload Logo</button></div>
+    ` : ''}
+    ${adminCat === 'smtp' ? `
+      <hr style="border-color:var(--border);margin:1.25rem 0" />
+      <h4 style="margin:0 0 0.5rem">Test SMTP Email</h4>
+      <div class="row"><input id="test-email-to" type="email" placeholder="recipient@example.com" /><button class="btn" onclick="sendTestEmail()">Send Test Email</button></div>
+    ` : ''}
+  `;
+}
+
+async function uploadLogo() {
+  const f = document.getElementById('logo-file')?.files?.[0];
+  if (!f) return toast('Select an image file', true);
+  const fd = new FormData();
+  fd.append('file', f);
+  try {
+    await api('/api/configs/admin/logo', { method: 'POST', body: fd });
+    toast('Logo uploaded! Reloading...');
+    setTimeout(() => location.reload(), 600);
+  } catch (e) { toast(e.message, true); }
+}
+
+async function sendTestEmail() {
+  const email = document.getElementById('test-email-to').value.trim();
+  if (!email) return toast('Enter a recipient email', true);
+  try {
+    await api('/api/configs/admin/testEmail', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email }),
+    });
+    toast('Test email sent!');
+  } catch (e) { toast(e.message, true); }
+}
+
+async function saveAdminConfig() {
+  const els = document.querySelectorAll('[data-cfg-key]');
+  const updates = [];
+  els.forEach(el => {
+    const key = el.getAttribute('data-cfg-key');
+    const value = el.type === 'checkbox' ? String(el.checked) : el.value;
+    updates.push({ key, value });
+  });
+  try {
+    await api('/api/configs/admin', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(updates),
+    });
+    toast('Settings saved');
+    bootstrap();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function renderAdminShares() {
+  const shares = await api('/api/shares/all');
+  document.getElementById('admin-body').innerHTML = !shares.length ? `<p class="muted">No shares.</p>` : `
+    <table>
+      <thead><tr><th>ID</th><th>Creator</th><th>Files</th><th>Size</th><th>Views</th><th>Expires</th><th></th></tr></thead>
+      <tbody>
+        ${shares.map(s => `
+          <tr>
+            <td><a href="/s/${esc(s.id)}" onclick="event.preventDefault();go('/s/${esc(s.id)}')">${esc(s.id)}</a></td>
+            <td>${esc(s.creator || 'Anonymous')}</td>
+            <td>${s.fileCount}</td>
+            <td>${fmtBytes(s.size)}</td>
+            <td>${s.views}</td>
+            <td>${fmtDate(s.expiration)}</td>
+            <td><button class="btn btn-danger" onclick="delShare('${esc(s.id)}')">Delete</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+async function renderAdminUsers() {
+  const users = await api('/api/users');
+  document.getElementById('admin-body').innerHTML = `
+    <div class="between" style="margin-bottom:0.75rem">
+      <h3 style="margin:0">Users</h3>
+      <button class="btn btn-primary" onclick="openCreateUserModal()">+ Add User</button>
+    </div>
+    <table>
+      <thead><tr><th>Username</th><th>Email</th><th>Role</th><th></th></tr></thead>
+      <tbody>
+        ${users.map(u => `
+          <tr>
+            <td>${esc(u.username)}</td>
+            <td>${esc(u.email)}</td>
+            <td>${u.isAdmin ? '<span class="badge">Admin</span>' : 'User'}</td>
+            <td>${u.id !== state.user.id ? `<button class="btn btn-danger" onclick="delUser('${esc(u.id)}')">Delete</button>` : ''}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+function openCreateUserModal() {
+  showModal(`
+    <div class="between" style="margin-bottom:0.75rem"><h3 style="margin:0">Create User</h3><button class="btn btn-ghost" onclick="closeModal()">✕</button></div>
+    <div class="field"><label>Username</label><input id="cu-user" /></div>
+    <div class="field"><label>Email</label><input id="cu-email" type="email" /></div>
+    <div class="field"><label>Password (min 8 chars)</label><input id="cu-pw" type="password" /></div>
+    <div class="field row"><input id="cu-admin" type="checkbox" style="width:auto" /><label style="margin:0">Admin</label></div>
+    <button class="btn btn-primary" style="width:100%" onclick="createUser()">Create</button>
+  `);
+}
+
+async function createUser() {
+  try {
+    await api('/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        username: document.getElementById('cu-user').value.trim(),
+        email: document.getElementById('cu-email').value.trim(),
+        password: document.getElementById('cu-pw').value,
+        isAdmin: document.getElementById('cu-admin').checked,
+      }),
+    });
+    closeModal();
+    toast('User created');
+    renderAdminUsers();
+  } catch (e) { toast(e.message, true); }
+}
+
+async function delUser(id) {
+  if (!confirm('Delete this user and all their shares?')) return;
+  try {
+    await api('/api/users/' + encodeURIComponent(id), { method: 'DELETE' });
+    toast('User deleted');
+    renderAdminUsers();
+  } catch (e) { toast(e.message, true); }
+}
+
+function showModal(html) {
+  document.getElementById('modal-root').innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
+      <div class="card modal">${html}</div>
+    </div>
+  `;
+}
+function closeModal() { document.getElementById('modal-root').innerHTML = ''; }
+
+bootstrap();
+</script>
+</body>
+</html>
